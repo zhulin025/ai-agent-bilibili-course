@@ -3,31 +3,971 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="0; url=./ai_agent_bilibili_schedule">
-  <title>AI Agent Bilibili Course</title>
+  <title>AI Agent 从基础到入门｜B站公开视频课表</title>
   <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #fff6fb;
-      color: #15151f;
+    :root {
+      --ink: #15151f;
+      --muted: #5d6070;
+      --paper: #fffaf2;
+      --line: rgba(21, 21, 31, 0.12);
+      --pink: #ff4fa3;
+      --cyan: #00c2ff;
+      --yellow: #ffe04b;
+      --lime: #7cff4f;
+      --violet: #8c5cff;
+      --orange: #ff8a00;
     }
 
-    a {
-      color: #15151f;
-      font-weight: 700;
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background:
+        linear-gradient(90deg, rgba(255,79,163,.18) 0 16%, transparent 16% 100%),
+        linear-gradient(180deg, #fff6fb 0%, #f2fbff 36%, #fffcec 70%, #f6fff1 100%);
+    }
+
+    a { color: inherit; }
+
+    .app-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 284px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 24px 18px;
+      background: #15151f;
+      color: white;
+      overflow: auto;
+    }
+
+    .brand {
+      display: grid;
+      gap: 8px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(255,255,255,.18);
+    }
+
+    .brand strong {
+      font-size: 20px;
+      line-height: 1.2;
+    }
+
+    .brand span {
+      color: rgba(255,255,255,.72);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .chapter-tabs {
+      display: grid;
+      gap: 10px;
+      margin: 22px 0;
+    }
+
+    .chapter-tab {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      align-items: center;
+      min-height: 48px;
+      border: 0;
+      border-left: 6px solid var(--accent);
+      background: rgba(255,255,255,.08);
+      color: white;
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .chapter-tab.is-active {
+      background: var(--accent);
+      color: #111;
+      box-shadow: 0 8px 22px rgba(0,0,0,.22);
+    }
+
+    .chapter-index {
+      width: 26px;
+      height: 26px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(255,255,255,.22);
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .source-note {
+      margin-top: auto;
+      color: rgba(255,255,255,.65);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    main {
+      min-width: 0;
+      padding: 26px clamp(18px, 4vw, 48px) 56px;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: 1fr minmax(220px, 320px);
+      gap: 16px;
+      align-items: center;
+      padding: 12px 0 18px;
+      backdrop-filter: blur(16px);
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 48px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .title-block p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+      background: white;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 0 14px;
+      box-shadow: 6px 6px 0 var(--yellow);
+    }
+
+    .search input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(120px, 1fr));
+      gap: 12px;
+      margin: 18px 0 28px;
+    }
+
+    .summary-tile {
+      min-height: 130px;
+      display: grid;
+      align-content: start;
+      gap: 8px;
+      padding: 14px;
+      text-decoration: none;
+      background: var(--accent);
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+
+    .summary-no {
+      font-weight: 900;
+      font-size: 12px;
+      opacity: .76;
+    }
+
+    .summary-tile strong {
+      font-size: 17px;
+      line-height: 1.2;
+    }
+
+    .summary-tile small {
+      color: rgba(0,0,0,.72);
+      line-height: 1.45;
+    }
+
+    .chapter-section {
+      scroll-margin-top: 94px;
+      margin: 34px 0 44px;
+    }
+
+    .chapter-heading {
+      display: grid;
+      grid-template-columns: 70px 1fr;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .chapter-mark {
+      width: 70px;
+      height: 70px;
+      display: grid;
+      place-items: center;
+      background: var(--accent);
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      box-shadow: 5px 5px 0 var(--ink);
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .chapter-heading h2 {
+      margin: 0;
+      font-size: clamp(22px, 2.4vw, 32px);
+      letter-spacing: 0;
+    }
+
+    .chapter-heading p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .video-card {
+      min-width: 0;
+      background: white;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 6px 6px 0 rgba(21,21,31,.9);
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .cover {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: var(--accent);
+      overflow: hidden;
+    }
+
+    .cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cover-fallback {
+      height: 100%;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      font-weight: 900;
+    }
+
+    .order-badge,
+    .duration-badge {
+      position: absolute;
+      bottom: 10px;
+      border: 2px solid var(--ink);
+      background: white;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .order-badge { left: 10px; }
+    .duration-badge { right: 10px; }
+
+    .video-body {
+      display: grid;
+      gap: 12px;
+      padding: 14px;
+    }
+
+    .meta-row,
+    .stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .chapter-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 0 9px;
+      background: color-mix(in srgb, var(--accent), white 35%);
+      color: var(--ink);
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .owner {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .video-card h3 {
+      margin: 0;
+      min-height: 72px;
+      font-size: 18px;
+      line-height: 1.35;
+      letter-spacing: 0;
+    }
+
+    .video-card p {
+      margin: 0;
+      color: #30313d;
+      line-height: 1.65;
+      min-height: 78px;
+    }
+
+    .stat-row {
+      justify-content: flex-start;
+      font-weight: 800;
+    }
+
+    .watch-link {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 42px;
+      text-decoration: none;
+      color: white;
+      background: var(--ink);
+      border-radius: 8px;
+      font-weight: 900;
+    }
+
+    .video-card.is-hidden,
+    .chapter-section.is-hidden {
+      display: none;
+    }
+
+    @media (max-width: 1180px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+        padding: 18px;
+      }
+      .chapter-tabs {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 720px) {
+      main { padding: 18px 14px 38px; }
+      .toolbar { grid-template-columns: 1fr; }
+      .chapter-tabs,
+      .summary,
+      .video-grid { grid-template-columns: 1fr; }
+      .chapter-heading {
+        grid-template-columns: 52px 1fr;
+        gap: 12px;
+      }
+      .chapter-mark {
+        width: 52px;
+        height: 52px;
+        font-size: 18px;
+      }
+      .video-card h3,
+      .video-card p {
+        min-height: auto;
+      }
     }
   </style>
 </head>
 <body>
-  <main>
-    <p>正在打开 AI Agent 课程页面。若没有自动跳转，请<a href="./ai_agent_bilibili_schedule">点击这里</a>。</p>
-  </main>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>AI Agent 入门课表</strong>
+        <span>6 章 · 18 个 B站公开视频 · 含 Agent Loop 专章</span>
+      </div>
+      <div class="chapter-tabs">
+        <button class="chapter-tab is-active" data-filter="all" style="--accent:#ffffff">
+          <span class="chapter-index">ALL</span><span>全部课程</span>
+        </button>
+        <button class="chapter-tab" data-filter="1" style="--accent:#ff4fa3">
+      <span class="chapter-index">1</span><span>认识 Agent</span>
+    </button>
+<button class="chapter-tab" data-filter="2" style="--accent:#00c2ff">
+      <span class="chapter-index">2</span><span>Agent Loop</span>
+    </button>
+<button class="chapter-tab" data-filter="3" style="--accent:#ffe04b">
+      <span class="chapter-index">3</span><span>工具调用</span>
+    </button>
+<button class="chapter-tab" data-filter="4" style="--accent:#7cff4f">
+      <span class="chapter-index">4</span><span>框架实践</span>
+    </button>
+<button class="chapter-tab" data-filter="5" style="--accent:#8c5cff">
+      <span class="chapter-index">5</span><span>MCP 生态</span>
+    </button>
+<button class="chapter-tab" data-filter="6" style="--accent:#ff8a00">
+      <span class="chapter-index">6</span><span>项目落地</span>
+    </button>
+      </div>
+      <div class="source-note">
+        数据来自 Bilibili 公开搜索与公开视频详情接口；采集日期：2026-07-06。Firecrawl 本地仓库已检查，Docker daemon 未启动。
+      </div>
+    </aside>
+    <main>
+      <header class="toolbar">
+        <div class="title-block">
+          <h1>AI Agent 从基础到入门</h1>
+          <p>从概念、Agent Loop、工具调用，到 LangChain / MCP / 多智能体项目落地。</p>
+        </div>
+        <label class="search">
+          <span>搜索</span>
+          <input id="searchInput" type="search" placeholder="Agent Loop / MCP / UP 主">
+        </label>
+      </header>
+      <section class="summary" aria-label="章节概览">
+        <a class="summary-tile" href="#chapter-1" style="--accent:#ff4fa3">
+      <span class="summary-no">01</span>
+      <strong>认识 Agent</strong>
+      <small>先区分 Agent、Chatbot 和 AI 工具，建立后续学习的概念坐标。</small>
+    </a>
+<a class="summary-tile" href="#chapter-2" style="--accent:#00c2ff">
+      <span class="summary-no">02</span>
+      <strong>Agent Loop</strong>
+      <small>理解智能体为什么是循环系统，以及观察、思考、行动如何组成闭环。</small>
+    </a>
+<a class="summary-tile" href="#chapter-3" style="--accent:#ffe04b">
+      <span class="summary-no">03</span>
+      <strong>工具调用</strong>
+      <small>掌握 Agent 连接外部函数、工具和业务系统的基本方式。</small>
+    </a>
+<a class="summary-tile" href="#chapter-4" style="--accent:#7cff4f">
+      <span class="summary-no">04</span>
+      <strong>框架实践</strong>
+      <small>进入主流开发框架，理解如何把检索、提示词、工具和 Agent 编排起来。</small>
+    </a>
+<a class="summary-tile" href="#chapter-5" style="--accent:#8c5cff">
+      <span class="summary-no">05</span>
+      <strong>MCP 生态</strong>
+      <small>理解 MCP 如何把 Agent 与外部工具、数据源、服务连接起来。</small>
+    </a>
+<a class="summary-tile" href="#chapter-6" style="--accent:#ff8a00">
+      <span class="summary-no">06</span>
+      <strong>项目落地</strong>
+      <small>从单 Agent 走向多 Agent 协作，并建立项目化落地意识。</small>
+    </a>
+      </section>
+      <div id="courseList">
+
+        <section class="chapter-section" id="chapter-1" style="--accent:#ff4fa3" data-chapter-section="1">
+          <div class="chapter-heading">
+            <span class="chapter-mark">01</span>
+            <div>
+              <h2>第1章：认识 AI Agent 与学习地图</h2>
+              <p>先区分 Agent、Chatbot 和 AI 工具，建立后续学习的概念坐标。</p>
+            </div>
+          </div>
+          <div class="video-grid">
+
+            <article class="video-card" data-chapter="1" data-search="ai agent 和 chatbot 的区别是什么？ 佑一安ai 用 agent 与 chatbot 的差异切入，适合作为第一课，避免把智能体简单理解成聊天机器人。">
+              <div class="cover" style="--accent:#ff4fa3">
+                <img src="ai_agent_bilibili_assets/01_BV1ZHieYpE8j.jpg" alt="AI Agent 和 chatbot 的区别是什么？ 封面" loading="eager">
+                <span class="order-badge">#01</span>
+                <span class="duration-badge">2:03</span>
+              </div>
+              <div class="video-body">
+                <div class="meta-row">
+                  <span class="chapter-chip" style="--accent:#ff4fa3">第 1 章 · 1/3</span>
+                  <span class="owner">佑一安AI</span>
+                </div>
+                <h3>AI Agent 和 chatbot 的区别是什么？</h3>
+                <p>用 Agent 与 chatbot 的差异切入，适合作为第一课，避免把智能体简单理解成聊天机器人。</p>
+                <div class="stat-row">
+                  <span>644 播放</span>
+                  <span>2 收藏</span>
+                </div>
+                <a class="watch-link" href="https://www.bilibili.com/video/BV1ZHieYpE8j" target="_blank" rel="noreferrer">打开视频</a>
+              </div>
+            </article>
+
+            <article class="video-card" data-chapter="1" data-search="ai agent是什么？agent是如果工作的？ 哈基米学ai_ 围绕 agent 是什么、如何工作展开，帮助补齐“目标、状态、工具、执行”的基本心智模型。">
+              <div class="cover" style="--accent:#ff4fa3">
+                <img src="ai_agent_bilibili_assets/02_BV1Y7jy64Es3.jpg" alt="AI Agent是什么？Agent是如果工作的？ 封面" loading="eager">
+                <span class="order-badge">#02</span>
+                <span class="duration-badge">5:37</span>
+              </div>
+              <div class="video-body">
+                <div class="meta-row">
+                  <span class="chapter-chip" style="--accent:#ff4fa3">第 1 章 · 2/3</span>
+                  <span class="owner">哈基米学AI_</span>
+                </div>
+                <h3>AI Agent是什么？Agent是如果工作的？</h3>
+                <p>围绕 Agent 是什么、如何工作展开，帮助补齐“目标、状态、工具、执行”的基本心智模型。</p>
+                <div class="stat-row">
+                  <span>3,646 播放</span>
+                  <span>67 收藏</span>
+                </div>
+                <a class="watch-link" href="https://www.bilibili.com/video/BV1Y7jy64Es3" target="_blank" rel="noreferrer">打开视频</a>
+              </div>
+            </article>
+
+            <article class="video-card" data-chapter="1" data-search="豆包、workbuddy、codex、hermes……到底怎么选？用 ai 的 5 层路线 createsomething 用多类 ai 产品做横向比较，适合建立从普通助手到自动化 agent 的能力分层视角。">
+              <div class="cover" style="--accent:#ff4fa3">
+                <img src="ai_agent_bilibili_assets/03_BV13XjB6gERT.jpg" alt="豆包、WorkBuddy、Codex、Hermes……到底怎么选？用 AI 的 5 层路线 封面" loading="eager">
+                <span class="order-badge">#03</span>
+                <span class="duration-badge">9:23</span>
+              </div>
+              <div class="video-body">
+                <div class="meta-row">
+                  <span class="chapter-chip" style="--accent:#ff4fa3">第 1 章 · 3/3</span>
+                  <span class="owner">CreateSomething</span>
+                </div>
+                <h3>豆包、WorkBuddy、Codex、Hermes……到底怎么选？用 AI 的 5 层路线</h3>
+                <p>用多类 AI 产品做横向比较，适合建立从普通助手到自动化 Agent 的能力分层视角。</p>
+                <div class="stat-row">
+                  <span>46,495 播放</span>
+                  <span>2,274 收藏</span>
+                </div>
+                <a class="watch-link" href="https://www.bilibili.com/video/BV13XjB6gERT" target="_blank" rel="noreferrer">打开视频</a>
+              </div>
+            </article>
+
+          </div>
+        </section>
+
+        <section class="chapter-section" id="chapter-2" style="--accent:#00c2ff" data-chapter-section="2">
+          <div class="chapter-heading">
+            <span class="chapter-mark">02</span>
+            <div>
+              <h2>第2章：Agent Loop 与 ReAct 核心机制</h2>
+              <p>理解智能体为什么是循环系统，以及观察、思考、行动如何组成闭环。</p>
+            </div>
+          </div>
+          <div class="video-grid">
+
+            <article class="video-card" data-chapter="2" data-search="ai agent 的底层其实就是一个 while 循环？agent loop 核心机制完整讲解 唐国梁tommy 直接讲 agent loop，把智能体还原成 while 循环，适合作为本章主线视频。">
+              <div class="cover" style="--accent:#00c2ff">
+                <img src="ai_agent_bilibili_assets/04_BV1SGTv6iEmZ.jpg" alt="AI Agent 的底层其实就是一个 while 循环？Agent Loop 核心机制完整讲解 封面" loading="eager">
+                <span class="order-badge">#04</span>
+                <span class="duration-badge">10:39</span>
+              </div>
+              <div class="video-body">
+                <div class="meta-row">
+                  <span class="chapter-chip" style="--accent:#00c2ff">第 2 章 · 1/3</span>
+                  <span class="owner">唐国梁Tommy</span>
+                </div>
+                <h3>AI Agent 的底层其实就是一个 while 循环？Agent Loop 核心机制完整讲解</h3>
+                <p>直接讲 Agent Loop，把智能体还原成 while 循环，适合作为本章主线视频。</p>
+                <div class="stat-row">
+                  <span>1,572 播放</span>
+                  <span>102 收藏</span>
+                </div>
+                <a class="watch-link" href="https://www.bilibili.com/video/BV1SGTv6iEmZ" target="_blank" rel="noreferrer">打开视频</a>
+              </div>
+            </article>
+
+            <article class="video-card" data-chapter="2" data-search="loop engineering：从 prompt 到 agent 循环的范式迁移｜ai agent 的下一层能力，不是写提示词，而是设计循环 唐国梁tommy 从 prompt 迁移到循环设计，帮助理解为什么 agent 设计不只是写提示词。">
+              <div class="cover" style="--accent:#00c2ff">
+                <img src="ai_agent_bilibili_assets/05_BV1rmT16pEfj.jpg" alt="Loop Engineering：从 Prompt 到 Agent 循环的范式迁移｜AI Agent 的下一层能力，不是写提示词，而是设计循环 封面" loading="eager">
+                <span class="order-badge">#05</span>
+                <span class="duration-badge">11:16</span>
+              </div>
+              <div class="video-body">
+                <div class="meta-row">
+                  <span class="chapter-chip" style="--accent:#00c2ff">第 2 章 · 2/3</span>
+                  <span class="owner">唐国梁Tommy</span>
+                </div>
+                <h3>Loop Engineering：从 Prompt 到 Agent 循环的范式迁移｜AI Agent 的下一层能力，不是写提示词，而是设计循环</h3>
+                <p>从 Prompt 迁移到循环设计，帮助理解为什么 Agent 设计不只是写提示词。</p>
+                <div class="stat-row">
+                  <span>801 播放</span>
+                  <span>28 收藏</span>
+                </div>
+                <a class="watch-link" href="https://www.bilibili.com/video/BV1rmT16pEfj" target="_blank" rel="noreferrer">打开视频</a>
+              </div>
+            </article>
+
+            <article class="video-card" data-chapter="2" data-search="react agent是什么？我用21分钟给你讲清楚！ ai大模型元元 讲 react agent，将推理与行动连接起来，是理解现代 agent 执行范式的关键补充。">
+              <div class="cover" style="--accent:#00c2ff">
+                <img src="ai_agent_bilibili_assets/06_BV1iuAUzHErP.jpg" alt="ReAct Agent是什么？我用21分钟给你讲清楚！ 封面" loading="eager">
+                <span class="order-badge">#06</span>
+                <span class="duration-badge">21:42</span>
+              </div>
+              <div class="video-body">
+                <div class="meta-row">
+                  <span class="chapter-chip" style="--accent:#00c2ff">第 2 章 · 3/3</span>
+                  <span class="owner">AI大模型元元</span>
+                </div>
+                <h3>ReAct Agent是什么？我用21分钟给你讲清楚！</h3>
+                <p>讲 ReAct Agent，将推理与行动连接起来，是理解现代 Agent 执行范式的关键补充。</p>
+                <div class="stat-row">
+                  <span>10,874 播放</span>
+                  <span>479 收藏</span>
+                </div>
+                <a class="watch-link" href="https://www.bilibili.com/video/BV1iuAUzHErP" target="_blank" rel="noreferrer">打开视频</a>
+              </div>
+            </article>
+
+          </div>
+        </section>
+
+        <section class="chapter-section" id="chapter-3" style="--accent:#ffe04b" data-chapter-section="3">
+          <div class="chapter-heading">
+            <span class="chapter-mark">03</span>
+            <div>
+              <h2>第3章：工具调用、Function Calling 与 Skill</h2>
+              <p>掌握 Agent 连接外部函数、工具和业务系统的基本方式。</p>
+            </div>
+          </div>
+          <div class="video-grid">
+
+            <article class="video-card" data-chapter="3" data-search="大模型的 function calling（函数调用）到底是怎么实现的？底层原理是什么？ ai大模型-阿水 聚焦 function calling 的实现原理，适合先理解模型如何选择并调用函数。">
+              <div class="cover" style="--accent:#ffe04b">
+                <img src="ai_agent_bilibili_assets/07_BV1oYcDzdE5f.jpg" alt="大模型的 Function Calling（函数调用）到底是怎么实现的？底层原理是什么？ 封面" loading="eager">
+                <span class="order-badge">#07</span>
+                <span class="duration-badge">4:25</span>
+              </div>
+              <div class="video-body">
+                <div class="meta-row">
+                  <span class="chapter-chip" style="--accent:#ffe04b">第 3 章 · 1/3</span>
+                  <span class="owner">AI大模型-阿水</span>
+                </div>
+                <h3>大模型的 Function Calling（函数调用）到底是怎么实现的？底层原理是什么？</h3>
+                <p>聚焦 Function Calling 的实现原理，适合先理解模型如何选择并调用函数。</p>
+                <div class="stat-row">
+                  <span>10,394 播放</span>
+                  <span>521 收藏</span>
+                </div>
+                <a class="watch-link" href="https://www.bilibili.com/video/BV1oYcDzdE5f" target="_blank" rel="noreferrer">打开视频</a>
+              </div>
+            </article>
+
+            <article class="video-card" data-chapter="3" data-search="从原理到代码，将清楚大模型的tool use和function calling 懂点ai事儿 从原理到代码解释 tool use 和 function calling，有助于把概念落到代码层。">
+              <div class="cover" style="--accent:#ffe04b">
+                <img src="ai_agent_bilibili_assets/08_BV1wPEm6DEzS.jpg" alt="从原理到代码，将清楚大模型的Tool Use和Function Calling 封面" loading="eager">
+                <span class="order-badge">#08</span>
+                <span class="duration-badge">17:14</span>
+              </div>
+              <div class="video-body">
+                <div class="meta-row">
+                  <span class="chapter-chip" style="--accent:#ffe04b">第 3 章 · 2/3</span>
+                  <span class="owner">懂点AI事儿</span>
+                </div>
+                <h3>从原理到代码，将清楚大模型的Tool Use和Function Calling</h3>
+                <p>从原理到代码解释 Tool Use 和 Function Calling，有助于把概念落到代码层。</p>
+                <div class="stat-row">
+                  <span>1,632 播放</span>
+                  <span>134 收藏</span>
+                </div>
+                <a class="watch-link" href="https://www.bilibili.com/video/BV1wPEm6DEzS" target="_blank" rel="noreferrer">打开视频</a>
+              </div>
+            </article>
+
+            <article class="video-card" data-chapter="3" data-search="一文吃懂function calling、 mcp、agent、skill ai_不ai 把 function calling、mcp、agent、skill 放在同一张图里看，便于形成工具生态视角。">
+              <div class="cover" style="--accent:#ffe04b">
+                <img src="ai_agent_bilibili_assets/09_BV1ekQKBzEm6.jpg" alt="一文吃懂Function calling、 MCP、Agent、Skill 封面" loading="eager">
+                <span class="order-badge">#09</span>
+                <span class="duration-badge">10:01</span>
+              </div>
+              <div class="video-body">
+                <div class="meta-row">
+                  <span class="chapter-chip" style="--accent:#ffe04b">第 3 章 · 3/3</span>
+                  <span class="owner">AI_不AI</span>
+                </div>
+                <h3>一文吃懂Function calling、 MCP、Agent、Skill</h3>
+                <p>把 Function Calling、MCP、Agent、Skill 放在同一张图里看，便于形成工具生态视角。</p>
+                <div class="stat-row">
+                  <span>637 播放</span>
+                  <span>11 收藏</span>
+                </div>
+                <a class="watch-link" href="https://www.bilibili.com/video/BV1ekQKBzEm6" target="_blank" rel="noreferrer">打开视频</a>
+              </div>
+            </article>
+
+          </div>
+        </section>
+
+        <section class="chapter-section" id="chapter-4" style="--accent:#7cff4f" data-chapter-section="4">
+          <div class="chapter-heading">
+            <span class="chapter-mark">04</span>
+            <div>
+              <h2>第4章：LangChain、LangGraph 与 RAG Agent</h2>
+              <p>进入主流开发框架，理解如何把检索、提示词、工具和 Agent 编排起来。</p>
+            </div>
+          </div>
+          <div class="video-grid">
+
+            <article class="video-card" data-chapter="4" data-search="2026版langchain教程，langchain快速入门， agent智能体rag项目实战 尚硅谷 尚硅谷的 langchain 快速入门覆盖 agent 和 rag 项目，适合系统化跟练。">
+              <div class="cover" style="--accent:#7cff4f">
+                <img src="ai_agent_bilibili_assets/10_BV1rv7A6oEeP.jpg" alt="2026版LangChain教程，langchain快速入门， Agent智能体rag项目实战 封面" loading="eager">
+                <span class="order-badge">#10</span>
+                <span class="duration-badge">21:25:26</span>
+              </div>
+              <div class="video-body">
+                <div class="meta-row">
+                  <span class="chapter-chip" style="--accent:#7cff4f">第 4 章 · 1/3</span>
+                  <span class="owner">尚硅谷</span>
+                </div>
+                <h3>2026版LangChain教程，langchain快速入门， Agent智能体rag项目实战</h3>
+                <p>尚硅谷的 LangChain 快速入门覆盖 Agent 和 RAG 项目，适合系统化跟练。</p>
+                <div class="stat-row">
+                  <span>348,147 播放</span>
+                  <span>10,424 收藏</span>
+                </div>
+                <a class="watch-link" href="https://www.bilibili.com/video/BV1rv7A6oEeP" target="_blank" rel="noreferrer">打开视频</a>
+              </div>
+            </article>
+
+            <article class="video-card" data-chapter="4" data-search="黑马程序员大模型rag与agent智能体项目实战教程，基于主流的langchain技术从大模型提示词到实战项目 黑马程序员 黑马程序员课程播放和收藏较高，适合用项目方式理解 rag 与 agent 的组合。">
+              <div class="cover" style="--accent:#7cff4f">
+                <img src="ai_agent_bilibili_assets/11_BV1yjz5BLEoY.jpg" alt="黑马程序员大模型RAG与Agent智能体项目实战教程，基于主流的LangChain技术从大模型提示词到实战项目 封面" loading="eager">
+                <span class="order-badge">#11</span>
+                <span class="duration-badge">15:31:31</span>
+              </div>
+              <div class="video-body">
+                <div class="meta-row">
+                  <span class="chapter-chip" style="--accent:#7cff4f">第 4 章 · 2/3</span>
+                  <span class="owner">黑马程序员</span>
+                </div>
+                <h3>黑马程序员大模型RAG与Agent智能体项目实战教程，基于主流的LangChain技术从大模型提示词到实战项目</h3>
+                <p>黑马程序员课程播放和收藏较高，适合用项目方式理解 RAG 与 Agent 的组合。</p>
+                <div class="stat-row">
+                  <span>2,879,242 播放</span>
+                  <span>54,167 收藏</span>
+                </div>
+                <a class="watch-link" href="https://www.bilibili.com/video/BV1yjz5BLEoY" target="_blank" rel="noreferrer">打开视频</a>
+              </div>
+            </article>
+
+            <article class="video-card" data-chapter="4" data-search="别再死磕原生api了！langchain+langgraph 核心全解析，20分钟手搓智能agent onedayhigh 用较短时间拆解 langchain 与 langgraph，并手搓智能体，适合作为框架对比和复盘。">
+              <div class="cover" style="--accent:#7cff4f">
+                <img src="ai_agent_bilibili_assets/12_BV16LTw6xEHQ.jpg" alt="别再死磕原生API了！LangChain+LangGraph 核心全解析，20分钟手搓智能Agent 封面" loading="eager">
+                <span class="order-badge">#12</span>
+                <span class="duration-badge">6:30</span>
+              </div>
+              <div class="video-body">
+                <div class="meta-row">
+                  <span class="chapter-chip" style="--accent:#7cff4f">第 4 章 · 3/3</span>
+                  <span class="owner">onedayhigh</span>
+                </div>
+                <h3>别再死磕原生API了！LangChain+LangGraph 核心全解析，20分钟手搓智能Agent</h3>
+                <p>用较短时间拆解 LangChain 与 LangGraph，并手搓智能体，适合作为框架对比和复盘。</p>
+                <div class="stat-row">
+                  <span>374 播放</span>
+                  <span>17 收藏</span>
+                </div>
+                <a class="watch-link" href="https://www.bilibili.com/video/BV16LTw6xEHQ" target="_blank" rel="noreferrer">打开视频</a>
+              </div>
+            </article>
+
+          </div>
+        </section>
+
+        <section class="chapter-section" id="chapter-5" style="--accent:#8c5cff" data-chapter-section="5">
+          <div class="chapter-heading">
+            <span class="chapter-mark">05</span>
+            <div>
+              <h2>第5章：MCP 与 Agent 工具生态</h2>
+              <p>理解 MCP 如何把 Agent 与外部工具、数据源、服务连接起来。</p>
+            </div>
+          </div>
+          <div class="video-grid">
+
+            <article class="video-card" data-chapter="5" data-search="mcp实战指南，mcp视频教程，2小时学透mcp 尚硅谷 尚硅谷 mcp 实战指南较完整，适合作为 mcp 入门主课。">
+              <div class="cover" style="--accent:#8c5cff">
+                <img src="ai_agent_bilibili_assets/13_BV1eK5DzHEWu.png" alt="MCP实战指南，mcp视频教程，2小时学透mcp 封面" loading="eager">
+                <span class="order-badge">#13</span>
+                <span class="duration-badge">2:03:28</span>
+              </div>
+              <div class="video-body">
+                <div class="meta-row">
+                  <span class="chapter-chip" style="--accent:#8c5cff">第 5 章 · 1/3</span>
+                  <span class="owner">尚硅谷</span>
+                </div>
+                <h3>MCP实战指南，mcp视频教程，2小时学透mcp</h3>
+                <p>尚硅谷 MCP 实战指南较完整，适合作为 MCP 入门主课。</p>
+                <div class="stat-row">
+                  <span>379,907 播放</span>
+                  <span>8,637 收藏</span>
+                </div>
+                <a class="watch-link" href="https://www.bilibili.com/video/BV1eK5DzHEWu" target="_blank" rel="noreferrer">打开视频</a>
+              </div>
+            </article>
+
+            <article class="video-card" data-chapter="5" data-search="agent开发:五分钟理解langchain如何调用mcp 程序员天蓝 用五分钟解释 langchain 如何调用 mcp，适合作为快速串联框架与协议的桥接课。">
+              <div class="cover" style="--accent:#8c5cff">
+                <img src="ai_agent_bilibili_assets/14_BV1aLK2znEbG.jpg" alt="Agent开发:五分钟理解LangChain如何调用MCP 封面" loading="eager">
+                <span class="order-badge">#14</span>
+                <span class="duration-badge">10:49</span>
+              </div>
+              <div class="video-body">
+                <div class="meta-row">
+                  <span class="chapter-chip" style="--accent:#8c5cff">第 5 章 · 2/3</span>
+                  <span class="owner">程序员天蓝</span>
+                </div>
+                <h3>Agent开发:五分钟理解LangChain如何调用MCP</h3>
+                <p>用五分钟解释 LangChain 如何调用 MCP，适合作为快速串联框架与协议的桥接课。</p>
+                <div class="stat-row">
+                  <span>6,073 播放</span>
+                  <span>227 收藏</span>
+                </div>
+                <a class="watch-link" href="https://www.bilibili.com/video/BV1aLK2znEbG" target="_blank" rel="noreferrer">打开视频</a>
+              </div>
+            </article>
+
+            <article class="video-card" data-chapter="5" data-search="mcp模型上下文协议 mcp inspector调试mcp servers的使用方法 ai大模型｜ai agent｜智能体agent｜mcp教程 唐国梁tommy 聚焦 mcp inspector 调试 mcp servers，补齐开发和排错环节。">
+              <div class="cover" style="--accent:#8c5cff">
+                <img src="ai_agent_bilibili_assets/15_BV1DgZZYeE4Y.jpg" alt="MCP模型上下文协议 MCP Inspector调试MCP Servers的使用方法 AI大模型｜AI Agent｜智能体Agent｜mcp教程 封面" loading="eager">
+                <span class="order-badge">#15</span>
+                <span class="duration-badge">10:17</span>
+              </div>
+              <div class="video-body">
+                <div class="meta-row">
+                  <span class="chapter-chip" style="--accent:#8c5cff">第 5 章 · 3/3</span>
+                  <span class="owner">唐国梁Tommy</span>
+                </div>
+                <h3>MCP模型上下文协议 MCP Inspector调试MCP Servers的使用方法 AI大模型｜AI Agent｜智能体Agent｜mcp教程</h3>
+                <p>聚焦 MCP Inspector 调试 MCP Servers，补齐开发和排错环节。</p>
+                <div class="stat-row">
+                  <span>3,504 播放</span>
+                  <span>71 收藏</span>
+                </div>
+                <a class="watch-link" href="https://www.bilibili.com/video/BV1DgZZYeE4Y" target="_blank" rel="noreferrer">打开视频</a>
+              </div>
+            </article>
+
+          </div>
+        </section>
+
+        <section class="chapter-section" id="chapter-6" style="--accent:#ff8a00" data-chapter-section="6">
+          <div class="chapter-heading">
+            <span class="chapter-mark">06</span>
+            <div>
+              <h2>第6章：多智能体与项目落地</h2>
+              <p>从单 Agent 走向多 Agent 协作，并建立项目化落地意识。</p>
+            </div>
+          </div>
+          <div class="video-grid">
+
+            <article class="video-card" data-chapter="6" data-search="吴恩达同步最新ai课，第97讲：使用 crewai 设计、开发和部署多代理系统，crewai多agen全攻略，38节课带你精通crewai，打造企业级智能体 吴恩达ai课程研究院 围绕 crewai 设计、开发和部署多代理系统，适合理解多智能体工程化。">
+              <div class="cover" style="--accent:#ff8a00">
+                <img src="ai_agent_bilibili_assets/16_BV1JVCHBKEkb.jpg" alt="吴恩达同步最新AI课，第97讲：使用 CrewAI 设计、开发和部署多代理系统，CrewAI多agen全攻略，38节课带你精通CrewAI，打造企业级智能体 封面" loading="eager">
+                <span class="order-badge">#16</span>
+                <span class="duration-badge">6:08:48</span>
+              </div>
+              <div class="video-body">
+                <div class="meta-row">
+                  <span class="chapter-chip" style="--accent:#ff8a00">第 6 章 · 1/3</span>
+                  <span class="owner">吴恩达AI课程研究院</span>
+                </div>
+                <h3>吴恩达同步最新AI课，第97讲：使用 CrewAI 设计、开发和部署多代理系统，CrewAI多agen全攻略，38节课带你精通CrewAI，打造企业级智能体</h3>
+                <p>围绕 CrewAI 设计、开发和部署多代理系统，适合理解多智能体工程化。</p>
+                <div class="stat-row">
+                  <span>11,924 播放</span>
+                  <span>372 收藏</span>
+                </div>
+                <a class="watch-link" href="https://www.bilibili.com/video/BV1JVCHBKEkb" target="_blank" rel="noreferrer">打开视频</a>
+              </div>
+            </article>
+
+            <article class="video-card" data-chapter="6" data-search="【2025版】这绝对是b站讲的最好的autogen实战教程！手把手带你使用autogen studio调用本地大模型实现多agent应用，全程干货无废话！ ai大模型研习社 autogen studio 课程展示多 agent 应用构建，适合比较微软生态的多智能体实践。">
+              <div class="cover" style="--accent:#ff8a00">
+                <img src="ai_agent_bilibili_assets/17_BV1ovKBzeEcz.jpg" alt="【2025版】这绝对是B站讲的最好的AutoGen实战教程！手把手带你使用AutoGen Studio调用本地大模型实现多Agent应用，全程干货无废话！ 封面" loading="eager">
+                <span class="order-badge">#17</span>
+                <span class="duration-badge">2:54:41</span>
+              </div>
+              <div class="video-body">
+                <div class="meta-row">
+                  <span class="chapter-chip" style="--accent:#ff8a00">第 6 章 · 2/3</span>
+                  <span class="owner">AI大模型研习社</span>
+                </div>
+                <h3>【2025版】这绝对是B站讲的最好的AutoGen实战教程！手把手带你使用AutoGen Studio调用本地大模型实现多Agent应用，全程干货无废话！</h3>
+                <p>AutoGen Studio 课程展示多 Agent 应用构建，适合比较微软生态的多智能体实践。</p>
+                <div class="stat-row">
+                  <span>18,241 播放</span>
+                  <span>686 收藏</span>
+                </div>
+                <a class="watch-link" href="https://www.bilibili.com/video/BV1ovKBzeEcz" target="_blank" rel="noreferrer">打开视频</a>
+              </div>
+            </article>
+
+            <article class="video-card" data-chapter="6" data-search="crewai 多智能体开发实战｜从 0 到可用的 agent 协作系统 就ai这个味 从 0 到可用的 crewai 协作系统，适合作为最后的落地练习。">
+              <div class="cover" style="--accent:#ff8a00">
+                <img src="ai_agent_bilibili_assets/18_BV13svpBMEYV.jpg" alt="CrewAI 多智能体开发实战｜从 0 到可用的 Agent 协作系统 封面" loading="eager">
+                <span class="order-badge">#18</span>
+                <span class="duration-badge">14:05</span>
+              </div>
+              <div class="video-body">
+                <div class="meta-row">
+                  <span class="chapter-chip" style="--accent:#ff8a00">第 6 章 · 3/3</span>
+                  <span class="owner">就AI这个味</span>
+                </div>
+                <h3>CrewAI 多智能体开发实战｜从 0 到可用的 Agent 协作系统</h3>
+                <p>从 0 到可用的 CrewAI 协作系统，适合作为最后的落地练习。</p>
+                <div class="stat-row">
+                  <span>9,002 播放</span>
+                  <span>167 收藏</span>
+                </div>
+                <a class="watch-link" href="https://www.bilibili.com/video/BV13svpBMEYV" target="_blank" rel="noreferrer">打开视频</a>
+              </div>
+            </article>
+
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
   <script>
-    window.location.replace("./ai_agent_bilibili_schedule");
+    const tabs = Array.from(document.querySelectorAll('.chapter-tab'));
+    const sections = Array.from(document.querySelectorAll('.chapter-section'));
+    const cards = Array.from(document.querySelectorAll('.video-card'));
+    const searchInput = document.getElementById('searchInput');
+    let activeFilter = 'all';
+
+    function applyFilter() {
+      const query = searchInput.value.trim().toLowerCase();
+      cards.forEach(card => {
+        const chapterMatch = activeFilter === 'all' || card.dataset.chapter === activeFilter;
+        const textMatch = !query || card.dataset.search.includes(query);
+        card.classList.toggle('is-hidden', !(chapterMatch && textMatch));
+      });
+      sections.forEach(section => {
+        const visible = Array.from(section.querySelectorAll('.video-card')).some(card => !card.classList.contains('is-hidden'));
+        section.classList.toggle('is-hidden', !visible);
+      });
+    }
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        activeFilter = tab.dataset.filter;
+        tabs.forEach(item => item.classList.toggle('is-active', item === tab));
+        applyFilter();
+      });
+    });
+
+    searchInput.addEventListener('input', applyFilter);
   </script>
 </body>
 </html>
