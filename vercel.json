@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/ai_agent_bilibili_schedule",
+      "destination": "/ai_agent_bilibili_schedule.html"
+    }
+  ]
+}
